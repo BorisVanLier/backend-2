@@ -1,0 +1,27 @@
+import express from 'express';
+
+const app = express();
+
+app.use(express.json());
+
+app.use((req, res, next) => {
+  console.log(`📦 Middleware → ${req.method} ${req.url}`);
+  next(); 
+});
+
+const posts = [
+    { id: 1, title: 'Post 1', content: 'Contenido del post 1' },
+    { id: 2, title: 'Post 2', content: 'Contenido del post 2' },
+    { id: 3, title: 'Post 3', content: 'Contenido del post 3' },
+];
+
+app.get('/posts', (req, res) => {
+  res.json(posts); 
+});
+
+app.post('/posts', (req, res) => {
+  const newPost = req.body; 
+  console.log('Nuevo post recibido:', newPost); 
+  posts.push(newPost);
+  res.status(201).json(newPost);
+});
