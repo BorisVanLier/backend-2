@@ -1,17 +1,18 @@
 import express from 'express';
+import usersRouter from './users.js';
 import postsRouter from './posts.js';
 
 const app = express();
 
 app.use(express.json());
 
-
 app.use((req, res, next) => {
-  console.log(`📦 Middleware → ${req.method} ${req.url}`);
+  console.log(`📦 ${req.method} ${req.url}`);
   next();
 });
 
 app.use('/posts', postsRouter);
+app.use('/users', usersRouter);
 
 const PORT = 3000;
 
