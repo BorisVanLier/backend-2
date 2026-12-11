@@ -1,6 +1,6 @@
 import express from 'express';
-import usersRouter from './users.js';
-import postsRouter from './posts.js';
+import usersRouter from './routes/usersRoutes.js';
+import postsRouter from './routes/postsRoutes.js';
 
 const app = express();
 

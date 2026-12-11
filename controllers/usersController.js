@@ -1,47 +1,7 @@
-
-import express from 'express';
-import { supabase, supabaseAdmin } from './database.js';
-
-const router = express.Router();
-
-// MIDDLEWARE: comprobar autenticación
-async function authenticateToken(req, res, next) {
-  const token = req.headers.authorization?.split(' ')[1];
-
-  if (!token) {
-    return res.status(401).json({ error: 'Token requerido' });
-  }
-
-  const { data, error } = await supabase.auth.getUser(token);
-
-  if (error || !data.user) {
-    return res.status(401).json({ error: 'Token inválido' });
-  }
-
-  req.user = data.user;
-  next();
-}
-
-// MIDDLEWARE: comprobar que sea administrador
-async function requireAdmin(req, res, next) {
-  const { data, error } = await supabaseAdmin
-    .from('profiles')
-    .select('role')
-    .eq('id', req.user.id)
-    .single();
-    console.log('ID autenticado:', req.user.id);
-    console.log('Perfil encontrado:', data);
-    console.log('Error:', error);
-
-  if (error || data?.role !== 'admin') {
-    return res.status(403).json({ error: 'Acceso denegado' });
-  }
-
-  next();
-}
+import { supabase, supabaseAdmin } from '../config/database.js';
 
 // LOGIN
-router.post('/login', async (req, res) => {
+export async function login(req, res) {
   try {
     const { email, password } = req.body;
 
@@ -62,10 +22,10 @@ router.post('/login', async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: 'Error interno del servidor' });
   }
-});
+}
 
 // OBTENER TODOS LOS USUARIOS
-router.get('/', authenticateToken, requireAdmin, async (req, res) => {
+export async function getUsers(req, res) {
   const { data, error } = await supabaseAdmin
     .from('profiles')
     .select('*');
@@ -75,10 +35,10 @@ router.get('/', authenticateToken, requireAdmin, async (req, res) => {
   }
 
   res.json(data);
-});
+}
 
 // OBTENER UN USUARIO
-router.get('/:id', authenticateToken, requireAdmin, async (req, res) => {
+export async function getUser(req, res) {
   const { data, error } = await supabaseAdmin
     .from('profiles')
     .select('*')
@@ -90,10 +50,10 @@ router.get('/:id', authenticateToken, requireAdmin, async (req, res) => {
   }
 
   res.json(data);
-});
+}
 
 // CREAR USUARIO
-router.post('/', authenticateToken, requireAdmin, async (req, res) => {
+export async function createUser(req, res) {
   try {
     const { email, password, username, role = 'user' } = req.body;
 
@@ -138,10 +98,10 @@ router.post('/', authenticateToken, requireAdmin, async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: 'Error interno del servidor' });
   }
-});
+}
 
 // MODIFICAR USUARIO
-router.put('/:id', authenticateToken, requireAdmin, async (req, res) => {
+export async function updateUser(req, res) {
   const { username, role } = req.body;
 
   if (!username && !role) {
@@ -168,17 +128,17 @@ router.put('/:id', authenticateToken, requireAdmin, async (req, res) => {
   }
 
   res.json(data);
-});
+}
 
 // ELIMINAR USUARIO
-router.delete('/:id', authenticateToken, requireAdmin, async (req, res) => {
+export async function deleteUser(req, res) {
   if (req.params.id === req.user.id) {
     return res.status(400).json({
       error: 'No podés eliminar tu propia cuenta desde esta ruta'
     });
   }
 
-  const { data, error } = await supabaseAdmin.auth.admin.deleteUser(
+  const { error } = await supabaseAdmin.auth.admin.deleteUser(
     req.params.id
   );
 
@@ -187,6 +147,4 @@ router.delete('/:id', authenticateToken, requireAdmin, async (req, res) => {
   }
 
   res.json({ message: 'Usuario eliminado correctamente' });
-});
-
-export default router;
+}
